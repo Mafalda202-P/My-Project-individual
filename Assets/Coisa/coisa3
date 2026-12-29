@@ -1,0 +1,71 @@
+
+using UnityEngine;
+
+public class Coisa : MonoBehaviour
+{
+    // Start is called before the first frame update
+    void Start()
+    {
+        Debug.Log("Comecei");
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        Debug.Log("Fiz update");
+    }
+}
+
+
+using UnityEngine;
+
+public class Coisa : MonoBehaviour
+{
+    public float forcaSalto = 6f;
+    public float forcaChuto = 12f;
+
+    private Rigidbody rb;
+    private bool saltou = false;
+    private bool levouChuto = false;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
+
+    void Update()
+    {
+        // Quando a bola começa a subir depois do salto,
+        // recebe um chuto invisível.
+        if (saltou && !levouChuto && rb.linearVelocity.y > 0.1f)
+        {
+            Vector3 direcaoChuto = new Vector3(0.5f, 0.8f, 1f);
+
+            rb.AddForce(
+                direcaoChuto.normalized * forcaChuto,
+                ForceMode.Impulse
+            );
+
+            levouChuto = true;
+
+            Debug.Log("A bola levou um chuto invisível!");
+        }
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        // A bola só salta quando toca no objeto Floor.
+        if (collision.gameObject.name == "Floor" && !saltou)
+        {
+            saltou = true;
+
+            rb.linearVelocity = new Vector3(
+                rb.linearVelocity.x,
+                forcaSalto,
+                rb.linearVelocity.z
+            );
+
+            Debug.Log("A bola tocou no chão e saltou!");
+        }
+    }
+}
